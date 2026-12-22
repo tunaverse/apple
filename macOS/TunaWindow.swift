@@ -11,6 +11,20 @@ final class TunaWebView: WKWebView {
         }
         return super.performKeyEquivalent(with: event)
     }
+
+    private var press: NSEvent?
+
+    override func mouseDown(with event: NSEvent) {
+        press = event
+        super.mouseDown(with: event)
+    }
+
+    // The page asks for this after it has seen the press, when the app's current event is another one or the press is over.
+    func dragWindow() {
+        guard let press, NSEvent.pressedMouseButtons & 1 != 0 else { return }
+        self.press = nil
+        window?.performDrag(with: press)
+    }
 }
 
 private final class Window: NSWindow {
@@ -28,8 +42,16 @@ private final class Window: NSWindow {
         titleBar == .full ? super.contentLayoutRect : NSRect(origin: .zero, size: frame.size)
     }
 
+    private var buttons: [NSButton] { [.closeButton, .miniaturizeButton, .zoomButton].compactMap(standardWindowButton) }
+
+    /// Leaves as much room past the buttons, and under them, as there is before and above them.
+    var buttonSpace: ButtonSpace? {
+        guard titleBar == .integrated, !styleMask.contains(.fullScreen) else { return nil }
+        let space = buttons.map { $0.convert($0.bounds, to: nil) }.reduce(NSRect.null) { $0.union($1) }
+        return ButtonSpace(left: space.maxX + space.minX, right: 0, height: 2 * (frame.height - space.midY))
+    }
+
     func applyTitleBar() {
-        let buttons = [.closeButton, .miniaturizeButton, .zoomButton].compactMap(standardWindowButton)
         buttons.forEach { $0.isHidden = titleBar == .hidden }
         // Full screen shows the title bar with the menu bar, and needs it to leave.
         buttons.first?.superview?.superview?.isHidden = titleBar == .hidden && !styleMask.contains(.fullScreen)
@@ -51,7 +73,8 @@ final class TunaWindow: NSObject {
         self.instances = instances
         self.tuna = tuna
         self.settings = settings
-        page = InstancePage(view: TunaWebView(frame: .zero, configuration: InstancePage.configuration()))
+        let view = TunaWebView(frame: .zero, configuration: InstancePage.configuration())
+        page = InstancePage(view: view)
         frame = Window(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 800), styleMask: [.titled, .resizable, .closable, .miniaturizable], backing: .buffered, defer: false)
         super.init()
         window.isReleasedWhenClosed = false
@@ -61,7 +84,6 @@ final class TunaWindow: NSObject {
         window.setFrameAutosaveName("Tuna")
         window.title = "Tuna"
 
-        let view = page.view
         view.translatesAutoresizingMaskIntoConstraints = false
         view.pageZoom = settings.zoom
         content.addSubview(view)
@@ -73,6 +95,9 @@ final class TunaWindow: NSObject {
             return url.host() == origin.host && url.port == origin.port
         }
         page.onOpenOutside = { NSWorkspace.shared.open($0) }
+        page.buttonSpace = { [weak self] in self?.frame.buttonSpace }
+        page.onDragWindow = { [weak view] in view?.dragWindow() }
+        page.onTitleBarDoubleClick = { [weak self] in self?.titleBarDoubleClicked() }
         page.onFailure = { [weak self] url, reason in
             guard let self, let choice = self.instances.current else { return }
             showStart(.init(choice: choice, url: url, reason: reason))
@@ -110,7 +135,7 @@ final class TunaWindow: NSObject {
 
     func showStart(_ problem: StartView.Unreachable? = nil) {
         start?.removeFromSuperview()
-        let view = NSHostingView(rootView: StartView(instances: instances, tuna: tuna, problem: problem) { [weak self] in self?.show($0) })
+        let view = NSHostingView(rootView: StartView(instances: instances, tuna: tuna, settings: settings, problem: problem) { [weak self] in self?.show($0) })
         view.frame = content.bounds
         view.autoresizingMask = [.width, .height]
         // The window keeps the size the user gave it.
@@ -137,10 +162,25 @@ final class TunaWindow: NSObject {
         frame.titleBar = settings.titleBar
         window.setFrame(old, display: true)
         if start == nil { window.makeFirstResponder(page.view) }
+        page.sendApp()
+    }
+
+    // As the user has set it for every title bar in System Settings. AppKit offers no action for its Fill, which zooms here.
+    private func titleBarDoubleClicked() {
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "Minimize": window.performMiniaturize(nil)
+        case "None": break
+        default: window.performZoom(nil)
+        }
+    }
+
+    private func fullScreenChanged() {
+        frame.applyTitleBar()
+        page.sendApp()
     }
 }
 
 extension TunaWindow: NSWindowDelegate {
-    func windowDidEnterFullScreen(_ notification: Notification) { frame.applyTitleBar() }
-    func windowDidExitFullScreen(_ notification: Notification) { frame.applyTitleBar() }
+    func windowDidEnterFullScreen(_ notification: Notification) { fullScreenChanged() }
+    func windowDidExitFullScreen(_ notification: Notification) { fullScreenChanged() }
 }

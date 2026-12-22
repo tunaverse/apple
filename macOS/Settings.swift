@@ -3,12 +3,12 @@ import Observation
 import ServiceManagement
 
 enum TitleBar: String, CaseIterable {
-    case hidden, buttons, full
+    case hidden, integrated, full
 
     var title: String {
         switch self {
         case .hidden: "Hidden"
-        case .buttons: "Window Buttons Only"
+        case .integrated: "Integrated"
         case .full: "Full"
         }
     }

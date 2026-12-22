@@ -1,12 +1,21 @@
 import WebKit
 
+/// The room to leave at each side of a page for window buttons that lie over it, and the height of the strip they stand in, in points.
+struct ButtonSpace {
+    let left, right, height: Double
+}
+
 /// A web view showing one Tuna, and what its page may do outside itself.
 final class InstancePage: NSObject {
     let view: WKWebView
     var allowsMicrophone: (WKSecurityOrigin) -> Bool = { _ in false }
     var onFailure: (URL, String) -> Void = { _, _ in }
     var onOpenOutside: (URL) -> Void = { _ in }
+    var buttonSpace: () -> ButtonSpace? = { nil }
+    var onDragWindow: () -> Void = {}
+    var onTitleBarDoubleClick: () -> Void = {}
     private var asked: URL?
+    private var saidHello = false
 
     init(view: WKWebView) {
         self.view = view
@@ -15,6 +24,11 @@ final class InstancePage: NSObject {
         view.uiDelegate = self
         view.isInspectable = true
         view.allowsBackForwardNavigationGestures = false
+        let scripts = view.configuration.userContentController
+        scripts.add(self, name: "tunaApp")
+        scripts.addUserScript(WKUserScript(source: """
+            window.tunaApp = Object.assign(new EventTarget(), { postMessage: (text) => webkit.messageHandlers.tunaApp.postMessage(text) });
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
     static func configuration() -> WKWebViewConfiguration {
@@ -32,6 +46,25 @@ final class InstancePage: NSObject {
         if let asked, view.url == nil { load(asked) } else { view.reload() }
     }
 
+    /// Tells a page that has said hello what this app is and does. To be called whenever any of it changes.
+    func sendApp() {
+        guard saidHello else { return }
+        #if os(macOS)
+        let system = "macos"
+        #else
+        let system = "ios"
+        #endif
+        let buttons = buttonSpace().map { ["left": $0.left / view.pageZoom, "right": $0.right / view.pageZoom, "height": $0.height / view.pageZoom] }
+        let message: [String: Any] = ["type": "app", "system": system, "abilities": ["open-url"], "buttons": buttons ?? NSNull()]
+        guard let json = try? JSONSerialization.data(withJSONObject: message) else { return }
+        view.callAsyncJavaScript("tunaApp.dispatchEvent(new MessageEvent('message', { data }))", arguments: ["data": String(decoding: json, as: UTF8.self)],
+                                 in: nil, in: .page)
+    }
+
+    private func openOutside(_ url: URL) {
+        if let scheme = url.scheme?.lowercased(), ["http", "https", "mailto"].contains(scheme) { onOpenOutside(url) }
+    }
+
     private func failed(_ error: Error) {
         let error = error as NSError
         // A load given up for another, as when a page redirects or a link becomes a download.
@@ -42,7 +75,34 @@ final class InstancePage: NSObject {
     }
 }
 
+extension InstancePage: WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, isInstance(message.frameInfo.securityOrigin), let text = message.body as? String,
+              let fields = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
+        switch fields["type"] as? String {
+        case "hello":
+            saidHello = true
+            sendApp()
+        case "open-url":
+            if let url = (fields["url"] as? String).flatMap(URL.init(string:)) { openOutside(url) }
+        case "drag-window": onDragWindow()
+        case "title-bar-double-click": onTitleBarDoubleClick()
+        default: break
+        }
+    }
+
+    private func isInstance(_ origin: WKSecurityOrigin) -> Bool {
+        guard let asked, let address = URLComponents(url: asked, resolvingAgainstBaseURL: true) else { return false }
+        let usual = address.scheme == "https" ? 443 : 80
+        // WebKit gives the usual port as 0, and a host in lower case.
+        return origin.protocol == address.scheme && origin.host == address.encodedHost?.lowercased()
+            && (origin.port == 0 ? usual : origin.port) == address.port ?? usual
+    }
+}
+
 extension InstancePage: WKNavigationDelegate {
+    func webView(_ view: WKWebView, didCommit navigation: WKNavigation!) { saidHello = false }
+
     func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         response.canShowMIMEType ? .allow : .download
     }
@@ -68,7 +128,7 @@ extension InstancePage: WKNavigationDelegate {
 extension InstancePage: WKUIDelegate {
     func webView(_ view: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url, ["http", "https", "mailto"].contains(url.scheme) { onOpenOutside(url) }
+        if let url = action.request.url { openOutside(url) }
         return nil
     }
 

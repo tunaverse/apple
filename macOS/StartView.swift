@@ -10,6 +10,7 @@ struct StartView: View {
 
     let instances: Instances
     let tuna: LocalTuna
+    let settings: Settings
     var problem: Unreachable?
     let choose: (Instances.Choice) -> Void
     @State private var address = ""
@@ -42,6 +43,7 @@ struct StartView: View {
         .frame(maxWidth: 480)
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { if settings.titleBar == .integrated { WindowDragArea().ignoresSafeArea() } }
     }
 
     @ViewBuilder private var local: some View {
@@ -78,4 +80,14 @@ struct StartView: View {
     private func open() {
         if let url = Instances.url(typed: address) { choose(.remote(url)) }
     }
+}
+
+/// Moves the window when pressed, where the content lies under a title bar that takes no clicks.
+private struct WindowDragArea: NSViewRepresentable {
+    final class Area: NSView {
+        override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
+    }
+
+    func makeNSView(context: Context) -> Area { Area() }
+    func updateNSView(_ area: Area, context: Context) {}
 }

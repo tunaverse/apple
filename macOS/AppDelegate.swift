@@ -199,5 +199,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     private func zoom(to zoom: Double) {
         settings.zoom = min(max(zoom, 0.5), 3)
         main.page.view.pageZoom = settings.zoom
+        main.page.sendApp()
     }
 }

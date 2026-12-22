@@ -21,11 +21,8 @@
 				AppDelegate.swift,
 				Info.plist,
 				"LaunchAgents/org.tungo.tuna-app.tuna.plist",
-				Settings.swift,
 				SettingsView.swift,
-				StartView.swift,
 				Tuna.icon,
-				TunaWindow.swift,
 				main.swift,
 			);
 			target = 7A000000000000000000001F;
