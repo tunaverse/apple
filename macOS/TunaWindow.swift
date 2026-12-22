@@ -14,7 +14,7 @@ final class TunaWebView: WKWebView {
 }
 
 private final class Window: NSWindow {
-    var hidesTitleBar = false {
+    var titleBar = TitleBar.full {
         didSet { applyTitleBar() }
     }
 
@@ -25,14 +25,14 @@ private final class Window: NSWindow {
 
     // The part of the content outside this rectangle drags the window and takes no clicks.
     override var contentLayoutRect: NSRect {
-        hidesTitleBar ? NSRect(origin: .zero, size: frame.size) : super.contentLayoutRect
+        titleBar == .full ? super.contentLayoutRect : NSRect(origin: .zero, size: frame.size)
     }
 
     func applyTitleBar() {
         let buttons = [.closeButton, .miniaturizeButton, .zoomButton].compactMap(standardWindowButton)
-        buttons.forEach { $0.isHidden = hidesTitleBar }
+        buttons.forEach { $0.isHidden = titleBar == .hidden }
         // Full screen shows the title bar with the menu bar, and needs it to leave.
-        buttons.first?.superview?.superview?.isHidden = hidesTitleBar && !styleMask.contains(.fullScreen)
+        buttons.first?.superview?.superview?.isHidden = titleBar == .hidden && !styleMask.contains(.fullScreen)
     }
 }
 
@@ -46,7 +46,6 @@ final class TunaWindow: NSObject {
     private let content = NSView()
     private var start: NSView?
     private var observers: [NSKeyValueObservation] = []
-    private var strip: NSLayoutConstraint!
 
     init(instances: Instances, tuna: LocalTuna, settings: Settings) {
         self.instances = instances
@@ -66,8 +65,7 @@ final class TunaWindow: NSObject {
         view.translatesAutoresizingMaskIntoConstraints = false
         view.pageZoom = settings.zoom
         content.addSubview(view)
-        strip = view.topAnchor.constraint(equalTo: content.topAnchor)
-        NSLayoutConstraint.activate([strip, view.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+        NSLayoutConstraint.activate([view.topAnchor.constraint(equalTo: content.topAnchor), view.leadingAnchor.constraint(equalTo: content.leadingAnchor),
                                      view.trailingAnchor.constraint(equalTo: content.trailingAnchor), view.bottomAnchor.constraint(equalTo: content.bottomAnchor)])
         page.allowsMicrophone = { [instances, tuna] origin in
             if instances.holds(host: origin.host, port: origin.port) { return true }
@@ -136,10 +134,8 @@ final class TunaWindow: NSObject {
         if settings.titleBar == .full { window.styleMask.remove(.fullSizeContentView) } else { window.styleMask.insert(.fullSizeContentView) }
         window.titlebarAppearsTransparent = settings.titleBar != .full
         window.titleVisibility = settings.titleBar == .full ? .visible : .hidden
-        frame.hidesTitleBar = settings.titleBar == .hidden
+        frame.titleBar = settings.titleBar
         window.setFrame(old, display: true)
-        // Under the window buttons the page would get no clicks, so it starts below them.
-        strip.constant = settings.titleBar == .buttons ? window.frame.height - window.contentLayoutRect.height : 0
         if start == nil { window.makeFirstResponder(page.view) }
     }
 }
