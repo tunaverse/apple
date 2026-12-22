@@ -14,13 +14,31 @@ final class TunaWebView: WKWebView {
 }
 
 private final class Window: NSWindow {
-    // A window without a title bar refuses both by default.
-    override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { true }
+    var hidesTitleBar = false {
+        didSet { applyTitleBar() }
+    }
+
+    // AppKit shows the title bar again when the title changes.
+    override var title: String {
+        didSet { applyTitleBar() }
+    }
+
+    // The part of the content outside this rectangle drags the window and takes no clicks.
+    override var contentLayoutRect: NSRect {
+        hidesTitleBar ? NSRect(origin: .zero, size: frame.size) : super.contentLayoutRect
+    }
+
+    func applyTitleBar() {
+        let buttons = [.closeButton, .miniaturizeButton, .zoomButton].compactMap(standardWindowButton)
+        buttons.forEach { $0.isHidden = hidesTitleBar }
+        // Full screen shows the title bar with the menu bar, and needs it to leave.
+        buttons.first?.superview?.superview?.isHidden = hidesTitleBar && !styleMask.contains(.fullScreen)
+    }
 }
 
 final class TunaWindow: NSObject {
-    let window: NSWindow
+    var window: NSWindow { frame }
+    private let frame: Window
     let page: InstancePage
     private let instances: Instances
     private let tuna: LocalTuna
@@ -35,9 +53,10 @@ final class TunaWindow: NSObject {
         self.tuna = tuna
         self.settings = settings
         page = InstancePage(view: TunaWebView(frame: .zero, configuration: InstancePage.configuration()))
-        window = Window(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 800), styleMask: Self.style(settings.titleBar), backing: .buffered, defer: false)
+        frame = Window(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 800), styleMask: [.titled, .resizable, .closable, .miniaturizable], backing: .buffered, defer: false)
         super.init()
         window.isReleasedWhenClosed = false
+        window.delegate = self
         window.contentView = content
         window.center()
         window.setFrameAutosaveName("Tuna")
@@ -113,25 +132,19 @@ final class TunaWindow: NSObject {
     }
 
     func applyTitleBar() {
-        let frame = window.frame
-        window.styleMask = Self.style(settings.titleBar)
-        window.titlebarAppearsTransparent = settings.titleBar == .buttons
+        let old = window.frame
+        if settings.titleBar == .full { window.styleMask.remove(.fullSizeContentView) } else { window.styleMask.insert(.fullSizeContentView) }
+        window.titlebarAppearsTransparent = settings.titleBar != .full
         window.titleVisibility = settings.titleBar == .full ? .visible : .hidden
-        window.setFrame(frame, display: true)
-        content.wantsLayer = true
-        content.layer?.cornerRadius = settings.titleBar == .hidden ? 10 : 0
-        content.layer?.masksToBounds = true
-        window.isOpaque = settings.titleBar != .hidden
+        frame.hidesTitleBar = settings.titleBar == .hidden
+        window.setFrame(old, display: true)
         // Under the window buttons the page would get no clicks, so it starts below them.
         strip.constant = settings.titleBar == .buttons ? window.frame.height - window.contentLayoutRect.height : 0
-        if page.view.superview != nil, start == nil { window.makeFirstResponder(page.view) }
+        if start == nil { window.makeFirstResponder(page.view) }
     }
+}
 
-    private static func style(_ titleBar: TitleBar) -> NSWindow.StyleMask {
-        switch titleBar {
-        case .hidden: [.resizable, .closable, .miniaturizable]
-        case .buttons: [.titled, .resizable, .closable, .miniaturizable, .fullSizeContentView]
-        case .full: [.titled, .resizable, .closable, .miniaturizable]
-        }
-    }
+extension TunaWindow: NSWindowDelegate {
+    func windowDidEnterFullScreen(_ notification: Notification) { frame.applyTitleBar() }
+    func windowDidExitFullScreen(_ notification: Notification) { frame.applyTitleBar() }
 }
