@@ -13,10 +13,7 @@ final class InstancePage: NSObject {
     /// Another document has taken the place of the one before.
     var onNewDocument: () -> Void = {}
     var onLoad: () -> Void = {}
-    var onHello: () -> Void = {}
     var onOpenOutside: (URL) -> Void = { _ in }
-    /// The page has given a key the modifiers the app holds, up to the press of this number.
-    var onModifiersUsed: (Int) -> Void = { _ in }
     var buttonSpace: () -> ButtonSpace? = { nil }
     var onDragWindow: () -> Void = {}
     var onTitleBarDoubleClick: () -> Void = {}
@@ -108,10 +105,8 @@ extension InstancePage: WKScriptMessageHandler {
         case "hello":
             saidHello = true
             sendApp()
-            onHello()
         case "open-url":
             if let url = (fields["url"] as? String).flatMap(URL.init(string:)) { openOutside(url) }
-        case "modifiers-used": if let press = fields["press"] as? Int { onModifiersUsed(press) }
         case "drag-window": onDragWindow()
         case "title-bar-double-click": onTitleBarDoubleClick()
         default: break

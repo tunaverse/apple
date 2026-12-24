@@ -24,7 +24,7 @@ build build/test
 run build/test -skip-testing:TunaIOSUITests/UpdateTests -skip-testing:TunaIOSUITests/ClipboardTests
 
 xcrun simctl ui "$device" appearance dark
-TEST_RUNNER_APPEARANCE=dark run build/test -only-testing:TunaIOSUITests/KeyRowTests/testThePageReachesEveryEdge
+TEST_RUNNER_APPEARANCE=dark run build/test -only-testing:TunaIOSUITests/PageEdgesTests/testThePageReachesEveryEdge
 xcrun simctl ui "$device" appearance light
 
 run build/test -only-testing:TunaIOSUITests/ClipboardTests
