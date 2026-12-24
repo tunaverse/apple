@@ -80,7 +80,7 @@ final class SourceTests: TunaUITestCase {
         XCTAssert(shows("dropped side"))
         press("x", .option)
         XCTAssert(shows("M-x"))
-        type("conflicts:mode\n")
+        type("conflicts:start\n")
         press("x", .option)
         XCTAssert(shows("M-x"))
         type("conflicts:keep-upper\n")
