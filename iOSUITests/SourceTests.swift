@@ -25,7 +25,10 @@ final class SourceTests: TunaUITestCase {
     private func write(initFileWith lines: [String]) throws {
         let carried = try String(contentsOf: bundle().appending(path: "init.ss"), encoding: .utf8)
         try FileManager.default.createDirectory(at: initFile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try (lines.joined(separator: "\n") + "\n" + carried).write(to: initFile, atomically: true, encoding: .utf8)
+        // The first line says it is Tuna code.
+        var all = carried.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        all.insert(contentsOf: lines, at: 1)
+        try all.joined(separator: "\n").write(to: initFile, atomically: true, encoding: .utf8)
     }
 
     /// Starts the app and waits for the page, asking for it again where the app has given up on a Tuna still installing.
