@@ -11,7 +11,7 @@ final class SourceTests: TunaUITestCase {
         var found: [String: Date] = [:]
         for case let file as URL in FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) ?? .init()
         where file.pathExtension == "so" {
-            found[file.path().replacing(folder.path(), with: "")] = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            found[file.path(percentEncoded: false).replacing(folder.path(percentEncoded: false), with: "")] = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
         }
         return found
     }
@@ -59,18 +59,18 @@ final class SourceTests: TunaUITestCase {
         timedStart("the first start")
         XCTAssertEqual(try compiled().keys.sorted(), [], "compiled by the first start")
         XCTAssertEqual(try reports, usual)
-        XCTAssert(FileManager.default.fileExists(atPath: try store.appending(path: "repositories/github.com/tunaverse/plugins.git/HEAD").path()))
+        XCTAssert(FileManager.default.fileExists(atPath: try store.appending(path: "repositories/github.com/tunaverse/plugins.git/HEAD").path(percentEncoded: false)))
         end()
 
         timedStart("the second start")
         end()
 
         try write(initFileWith: [source, "(use-plugin comment)", "(use-plugin lucide)"])
-        XCTAssertFalse(FileManager.default.fileExists(atPath: fetched.path()))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fetched.path(percentEncoded: false)))
         timedStart("the start that installs comment and lucide")
         let made = try compiled()
         print("COMPILED \(made.count): \(made.keys.map { $0.split(separator: "/").suffix(2).joined(separator: "/") }.sorted())")
-        XCTAssert(FileManager.default.fileExists(atPath: fetched.path()), "lucide's icons fetched, without their history")
+        XCTAssert(FileManager.default.fileExists(atPath: fetched.path(percentEncoded: false)), "lucide's icons fetched, without their history")
         XCTAssertEqual(try reports, usual)
         open("commented.ss")
         type("(define x 1)")
