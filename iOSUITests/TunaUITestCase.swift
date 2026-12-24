@@ -12,6 +12,11 @@ import XCTest
         _ = app.wait(for: .notRunning, timeout: 10)
         // Each test starts as a first start does. A failed one ends where it stands and puts nothing back.
         if keepsFiles { return }
+        try forgetFiles()
+    }
+
+    /// Leaves the app as before its first start. It has no folder till it has been started once.
+    func forgetFiles() throws {
         for folder in ["Documents", "Library/Application Support", "Library/Caches"] {
             guard let folder = try? home().appending(path: folder) else { return }
             for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) { try FileManager.default.removeItem(at: file) }

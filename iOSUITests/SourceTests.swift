@@ -48,6 +48,9 @@ final class SourceTests: TunaUITestCase {
         let source = "(source plugins (git \"https://github.com/tunaverse/plugins\") (commit \"\(commit)\"))"
         let fetched = try store.appending(path: "repositories/github.com/lucide-icons/lucide.git/shallow")
 
+        start()
+        end()
+        try forgetFiles()
         try write(initFileWith: [source])
         timedStart("the first start")
         XCTAssertEqual(try compiled().keys.sorted(), [], "compiled by the first start")
