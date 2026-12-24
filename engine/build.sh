@@ -104,10 +104,37 @@ chez() {
   [ "$(echo '(display (machine-type))' | "$scheme" -q)" = tpb64l ]
 }
 
+# libgit2 without SSH, its own zlib or a test suite, installed into PREFIX; the zlib it calls is the one Chez is linked with.
+libgit2_cmake() { # libgit2_cmake FOLDER PREFIX [OPTION]...
+  local folder=$1 prefix=$2; shift 2
+  rm -rf "$folder"
+  cmake -S libgit2 -B "$folder" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+    -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF -DBUILD_CLI=OFF -DUSE_SSH=OFF -DUSE_REGEX=builtin -DUSE_HTTP_PARSER=builtin \
+    -DUSE_COMPRESSION=zlib -DUSE_AUTH_NTLM=OFF -DUSE_AUTH_NEGOTIATE=OFF -DUSE_I18N=OFF "$@"
+  nice -n 19 cmake --build "$folder" -j "$jobs"
+  cmake --install "$folder"
+}
+
+libgit2_source() { checkout libgit2 "$LIBGIT2_URL" "$LIBGIT2_COMMIT"; }
+
+# For the Tuna that runs on this Mac to build the app's, which fetches with libgit2 as the app does.
+libgit2_host() { libgit2_cmake host/libgit2 "$out/host/prefix" -DCMAKE_OSX_ARCHITECTURES=arm64; }
+
+# The app's OpenSSL does the TLS, and iOS judges the certificates, those the user installed too.
+libgit2() {
+  target "$1"
+  local prefix=$out/$1/prefix
+  libgit2_cmake "$1/libgit2" "$prefix" $(cmake_options "$sdkroot") -DUSE_HTTPS=openssl-sectrust -DCMAKE_FIND_ROOT_PATH="$prefix" \
+    -DOPENSSL_ROOT_DIR="$prefix" -DOPENSSL_INCLUDE_DIR="$prefix/include" -DOPENSSL_SSL_LIBRARY="$prefix/lib/libssl.a" \
+    -DOPENSSL_CRYPTO_LIBRARY="$prefix/lib/libcrypto.a"
+}
+
 tuna() {
   checkout kernel "$KERNEL_URL" "$KERNEL_COMMIT"
   git -C kernel submodule update -q --init --depth 1
-  nice -n 19 make -C kernel exe SCHEME="$scheme" CHEZ_DIR="$boot" MACHINE=tpb64l SYSTEM_LIBRARIES='-lffi -liconv -lm' CC=/usr/bin/cc
+  nice -n 19 make -C kernel exe SCHEME="$scheme" CHEZ_DIR="$boot" MACHINE=tpb64l SYSTEM_LIBRARIES='-lffi -liconv -lm' CC=/usr/bin/cc \
+    LIBGIT2_CFLAGS="-I$out/host/prefix/include" \
+    LIBGIT2_LIBRARIES="$out/host/prefix/lib/libgit2.a -framework Security -framework CoreFoundation -liconv"
 }
 
 plugins() {
@@ -157,16 +184,35 @@ carried() {
 }
 
 # A start of the first init.ss with the folder only read, as in the app: what is compiled there would be on the phone too.
-starts_compiling_nothing() {
+starts_compiling_nothing() { # starts_compiling_nothing [LINE]...
   local trial=$out/trial status=0
-  rm -rf "$trial"; mkdir -p "$trial/.config/tuna"; cp "$root/iOS/init.ss" "$trial/.config/tuna/"
+  rm -rf "$trial"; mkdir -p "$trial/.config/tuna"
+  { [ $# = 0 ] || printf '%s\n' "$@"; cat "$root/iOS/init.ss"; } > "$trial/.config/tuna/init.ss"
   chmod -R a-w carried
   HOME=$trial carried/tuna --install < /dev/null > "$trial/said" 2>&1 || status=$?
   chmod -R u+w carried
   cat "$trial/said"
   if [ $status != 0 ] || grep -q '^! ' "$trial/said"; then return 1; fi
   if find "$trial/.cache" -name '*.so' 2> /dev/null | grep .; then echo "these are compiled again by a start"; return 1; fi
+  if grep -E '(Fetching|Updating) ' "$trial/said"; then echo "a first start needs the network for these"; return 1; fi
   rm -rf "$trial"
+}
+
+# The clones that a source naming the plugins at the commit the app was built from needs, their submodules' too: a first
+# start copies them into the store and needs no network. Tuna makes them as it installs from that source.
+seeds() {
+  local line="(source plugins (git \"${PLUGINS_URL%.git}\") (commit \"$PLUGINS_COMMIT\"))" clone
+  rm -rf "$home/.config" "$home/.cache" seed-store; mkdir -p "$home/.config/tuna"
+  { echo "$line"; cat "$root/iOS/init.ss"; } > "$home/.config/tuna/init.ss"
+  (export TUNA_STORE=$out/seed-store; install "$out/kernel/build/bin/tuna")
+  rm -rf carried/repositories
+  (cd seed-store/repositories && find . -type d -name '*.git' -prune) | while read -r clone; do
+    mkdir -p "carried/repositories/$clone"
+    cp -Rp "seed-store/repositories/$clone/." "carried/repositories/$clone/"
+  done
+  rm -rf seed-store
+  starts_compiling_nothing "$line"
+  du -sh carried/repositories
 }
 
 # Turns the bytecode of Chez, Tuna and the carried plugins into C, which calls none: converted/*.c, the boot files that name
@@ -252,8 +298,8 @@ converted_c() { target "$1"; compile "$1/converted" "-w -DPORTABLE_BYTECODE -I$1
 archives() {
   target "$1"
   (cd boot && $cc -c -I. ../kernel/boot/embed.S -o "$out/$1/boot.o")
-  compile "$1/tuna" "-Wall -I$1/include -I$boot" kernel/boot/tuna.c
-  archive "$1/libEngine.a" "$1"/{boot.o,tuna/tuna.o} "$1"/converted/*.o "$1"/lib{chez,ffi,h2o,pcre2,chez-process,chez-md4c}.a "$1"/prefix/lib/*.a
+  compile "$1/tuna" "-Wall -I$1/include -I$boot -I$1/prefix/include" kernel/boot/tuna.c kernel/boot/git-libgit2.c
+  archive "$1/libEngine.a" "$1"/{boot.o,tuna/tuna.o,tuna/git-libgit2.o} "$1"/converted/*.o "$1"/lib{chez,ffi,h2o,pcre2,chez-process,chez-md4c}.a "$1"/prefix/lib/*.a
   # Some of it names debug information that is not there, of which dsymutil warns.
   xcrun strip -S "$1/libEngine.a"
 }
@@ -271,22 +317,26 @@ framework() {
 
 worked=
 step chez "$CHEZ_SHA256" "$(sum "$here/chez-10.4.1.patch")" "$(xcrun --sdk macosx --show-sdk-version)"
-step tuna "$KERNEL_COMMIT" "$(of chez)"
+step libgit2_source "$LIBGIT2_COMMIT"
+step libgit2_host "$(of libgit2_source)" "$xcode"
+step tuna "$KERNEL_COMMIT" "$(of chez libgit2_host)"
 step plugins "$PLUGINS_COMMIT"
 step reached "$(sum "$root/iOS/init.ss")" "$(of tuna plugins)"
 step carried "$(of reached)"
-step converted "$(of carried)" "$(sum "$here/convert.ss")"
+step seeds "$PLUGINS_COMMIT" "$(sum "$root/iOS/init.ss")" "$(of carried)"
+step converted "$(of seeds)" "$(sum "$here/convert.ss")"
 grep numbers logs/converted.log | tail -1
 for t in $targets; do
   step libffi@$t "$LIBFFI_SHA256" "$xcode" "$sdk"
   step openssl@$t "$OPENSSL_SHA256" "$xcode" "$sdk"
+  step libgit2@$t "$(of libgit2_source openssl@$t)" "$xcode" "$sdk"
   step pcre2@$t "$PCRE2_SHA256" "$(library chez-pcre2)" "$xcode" "$sdk"
   step chez_c@$t "$(of chez libffi@$t)"
   step h2o@$t "$(library chez-h2o)" "$(of openssl@$t)"
   step process@$t "$(library chez-process)" "$xcode" "$sdk"
   step md4c@$t "$(library chez-md4c)" "$xcode" "$sdk"
   step converted_c@$t "$(of converted chez_c@$t)"
-  step archives@$t "$(of converted_c@$t h2o@$t pcre2@$t process@$t md4c@$t)"
+  step archives@$t "$(of converted_c@$t h2o@$t pcre2@$t process@$t md4c@$t libgit2@$t)"
   step names@$t "$(of archives@$t)" "$(sum "$here/names.py")"
 done
 step framework "$(for t in $targets; do of names@$t; done)" "$(sum "$here/converted.h" "$here/module.modulemap")"

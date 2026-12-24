@@ -21,6 +21,7 @@ run() {
 
 rm -rf build/test-results; mkdir -p build/test-results
 build build/test
+export TEST_RUNNER_PLUGINS_COMMIT=$(. engine/pins.sh; echo "$PLUGINS_COMMIT")
 run build/test -skip-testing:TunaIOSUITests/UpdateTests -skip-testing:TunaIOSUITests/ClipboardTests
 
 xcrun simctl ui "$device" appearance dark
