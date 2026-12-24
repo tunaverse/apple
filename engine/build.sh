@@ -146,7 +146,9 @@ install() { (cd "$home" && HOME=$home nice -n 19 "$1" --install < /dev/null) 2>&
 # Which plugins the first init.ss reaches, one a line.
 reached() {
   rm -rf "$home/.config" "$home/.cache"; mkdir -p "$home/.config/tuna"
-  { echo "(source plugins (local \"$out/plugins\"))"; cat "$root/iOS/init.ss"; } > "$home/.config/tuna/init.ss"
+  # A script's first line says it is Tuna code, so the source goes after it.
+  sed -e '1!d' "$root/iOS/init.ss" > "$home/.config/tuna/init.ss"
+  { echo "(source plugins (local \"$out/plugins\"))"; sed 1d "$root/iOS/init.ss"; } >> "$home/.config/tuna/init.ss"
   install "$out/kernel/build/bin/tuna"
   ls -d "$home"/.cache/tuna/compiled/*/*/local/*/ | sed -E 's|.*/local/(.*)/$|\1|; s|-[0-9a-f]{16}$||' | sort -u > reached.new
   mv reached.new reached.txt; cat reached.txt
@@ -166,8 +168,10 @@ carried() {
     cp -Rp plugins/plugins/$l/. carried/plugins/$l/; cp plugins/plugins/$p/LICENSE* carried/plugins/$p/
   done
   rm -rf "$home/.config" "$home/.cache"; mkdir -p "$home/.config/tuna"
-  (cd carried/plugins && find */src -name '*.sls') |
-    sed -e '/^start\//d' -e '/^plugins\//d' -e 's|^[^/]*/src/||' -e 's|\.sls$||' -e 's|/| |g' -e 's|.*|(import (&))|' > "$home/.config/tuna/init.ss"
+  { echo '#!tuna'
+    (cd carried/plugins && find */src -name '*.sls') |
+      sed -e '/^start\//d' -e '/^plugins\//d' -e 's|^[^/]*/src/||' -e 's|\.sls$||' -e 's|/| |g' -e 's|.*|(import (&))|'
+  } > "$home/.config/tuna/init.ss"
   install "$out/carried/tuna"
   mkdir -p carried/{plugins-cache,libraries,libraries-cache}
   for compiled in "$home"/.cache/tuna/compiled/*/*; do
@@ -183,11 +187,18 @@ carried() {
   du -sh carried/*
 }
 
+# The first init.ss with each LINE after its first, which says it is Tuna code.
+init_with() {
+  sed -e '1!d' "$root/iOS/init.ss"
+  [ $# = 0 ] || printf '%s\n' "$@"
+  sed 1d "$root/iOS/init.ss"
+}
+
 # A start of the first init.ss with the folder only read, as in the app: what is compiled there would be on the phone too.
 starts_compiling_nothing() { # starts_compiling_nothing [LINE]...
   local trial=$out/trial status=0
   rm -rf "$trial"; mkdir -p "$trial/.config/tuna"
-  { [ $# = 0 ] || printf '%s\n' "$@"; cat "$root/iOS/init.ss"; } > "$trial/.config/tuna/init.ss"
+  init_with "$@" > "$trial/.config/tuna/init.ss"
   chmod -R a-w carried
   HOME=$trial carried/tuna --install < /dev/null > "$trial/said" 2>&1 || status=$?
   chmod -R u+w carried
@@ -204,7 +215,7 @@ starts_compiling_nothing() { # starts_compiling_nothing [LINE]...
 seeds() {
   local line="(source plugins (git \"${PLUGINS_URL%.git}\") (commit \"$PLUGINS_COMMIT\"))" clone
   rm -rf "$home/.config" "$home/.cache" seed-store; mkdir -p "$home/.config/tuna"
-  { echo "$line"; cat "$root/iOS/init.ss"; } > "$home/.config/tuna/init.ss"
+  init_with "$line" > "$home/.config/tuna/init.ss"
   (export TUNA_STORE=$out/seed-store; install "$out/carried/tuna")
   rm -rf carried/repositories
   (cd seed-store/repositories && find . -type d -name '*.git' -prune) | while read -r clone; do
