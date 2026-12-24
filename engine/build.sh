@@ -199,12 +199,13 @@ starts_compiling_nothing() { # starts_compiling_nothing [LINE]...
 }
 
 # The clones that a source naming the plugins at the commit the app was built from needs, their submodules' too: a first
-# start copies them into the store and needs no network. Tuna makes them as it installs from that source.
+# start copies them into the store and needs no network. Tuna makes them as it installs from that source, with the
+# program that carries the libraries, so no library is cloned.
 seeds() {
   local line="(source plugins (git \"${PLUGINS_URL%.git}\") (commit \"$PLUGINS_COMMIT\"))" clone
   rm -rf "$home/.config" "$home/.cache" seed-store; mkdir -p "$home/.config/tuna"
   { echo "$line"; cat "$root/iOS/init.ss"; } > "$home/.config/tuna/init.ss"
-  (export TUNA_STORE=$out/seed-store; install "$out/kernel/build/bin/tuna")
+  (export TUNA_STORE=$out/seed-store; install "$out/carried/tuna")
   rm -rf carried/repositories
   (cd seed-store/repositories && find . -type d -name '*.git' -prune) | while read -r clone; do
     mkdir -p "carried/repositories/$clone"
