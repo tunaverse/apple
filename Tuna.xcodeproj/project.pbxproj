@@ -6,35 +6,100 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		7A0000000000000000000107 /* Engine.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7A0000000000000000000104 /* Engine.xcframework */; };
+		7A0000000000000000000108 /* engine in Resources */ = {isa = PBXBuildFile; fileRef = 7A0000000000000000000105 /* engine */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7A0000000000000000000133 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7A0000000000000000000032 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A0000000000000000000130;
+			remoteInfo = "Tuna iOS";
+		};
+		7A0000000000000000000135 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7A0000000000000000000032 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A0000000000000000000130;
+			remoteInfo = "Tuna iOS";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7A0000000000000000000017 /* Copy the login agent */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchAgents;
+			dstSubfolderSpec = 1;
+			files = (
+			);
+			name = "Copy the login agent";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
 		7A0000000000000000000001 /* Tuna.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tuna.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A0000000000000000000002 /* TunaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TunaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A0000000000000000000003 /* Copy the login agent */ = {
-			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
-			buildPhase = 7A0000000000000000000017;
+		7A0000000000000000000101 /* Tuna.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tuna.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A0000000000000000000102 /* TunaIOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TunaIOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A0000000000000000000103 /* TunaIOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TunaIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A0000000000000000000104 /* Engine.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Engine.xcframework; path = build/ios/Engine.xcframework; sourceTree = "<group>"; };
+		7A0000000000000000000105 /* engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = engine; path = build/ios/engine; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7A0000000000000000000004 /* Exceptions for "macOS" folder in "Tuna" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Info.plist,
 				"LaunchAgents/org.tungo.tuna-app.tuna.plist",
 			);
+			target = 7A000000000000000000001E /* Tuna */;
 		};
-		7A0000000000000000000005 = {
+		7A0000000000000000000005 /* Exceptions for "macOS" folder in "TunaTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AppDelegate.swift,
-				Info.plist,
-				"LaunchAgents/org.tungo.tuna-app.tuna.plist",
-				SettingsView.swift,
-				Tuna.icon,
 				main.swift,
+				SettingsView.swift,
 			);
-			target = 7A000000000000000000001F;
+			target = 7A000000000000000000001F /* TunaTests */;
 		};
-		7A0000000000000000000004 = {
+		7A0000000000000000000114 /* Exceptions for "iOS" folder in "Tuna iOS" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				Local.xcconfig,
+				Tuna.xcconfig,
+			);
+			target = 7A0000000000000000000130 /* Tuna iOS */;
+		};
+		7A0000000000000000000115 /* Exceptions for "iOS" folder in "TunaIOSTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CarriedTuna.swift,
+				TunaApp.swift,
+				TunaViewController.swift,
+			);
+			target = 7A0000000000000000000131 /* TunaIOSTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		7A0000000000000000000003 /* Exceptions for "macOS" folder in "Copy the login agent" phase from "Tuna" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 7A0000000000000000000017 /* Copy the login agent */;
+			membershipExceptions = (
 				"LaunchAgents/org.tungo.tuna-app.tuna.plist",
 			);
-			target = 7A000000000000000000001E;
 		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
 		7A000000000000000000000A /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Shared;
@@ -43,9 +108,9 @@
 		7A000000000000000000000B /* macOS */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				7A0000000000000000000003,
-				7A0000000000000000000004,
-				7A0000000000000000000005,
+				7A0000000000000000000004 /* Exceptions for "macOS" folder in "Tuna" target */,
+				7A0000000000000000000003 /* Exceptions for "macOS" folder in "Copy the login agent" phase from "Tuna" target */,
+				7A0000000000000000000005 /* Exceptions for "macOS" folder in "TunaTests" target */,
 			);
 			path = macOS;
 			sourceTree = "<group>";
@@ -55,120 +120,214 @@
 			path = Tests;
 			sourceTree = "<group>";
 		};
+		7A0000000000000000000110 /* iOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7A0000000000000000000114 /* Exceptions for "iOS" folder in "Tuna iOS" target */,
+				7A0000000000000000000115 /* Exceptions for "iOS" folder in "TunaIOSTests" target */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		7A0000000000000000000111 /* iOSTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iOSTests;
+			sourceTree = "<group>";
+		};
+		7A0000000000000000000112 /* iOSUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iOSUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7A0000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000019 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000122 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A0000000000000000000107 /* Engine.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000125 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000127 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
 		7A000000000000000000000D = {
 			isa = PBXGroup;
 			children = (
-				7A000000000000000000000A,
-				7A000000000000000000000B,
-				7A000000000000000000000C,
-				7A000000000000000000000E,
+				7A000000000000000000000A /* Shared */,
+				7A000000000000000000000B /* macOS */,
+				7A0000000000000000000110 /* iOS */,
+				7A000000000000000000000C /* Tests */,
+				7A0000000000000000000111 /* iOSTests */,
+				7A0000000000000000000112 /* iOSUITests */,
+				7A0000000000000000000104 /* Engine.xcframework */,
+				7A0000000000000000000105 /* engine */,
+				7A000000000000000000000E /* Products */,
 			);
 			sourceTree = "<group>";
 		};
 		7A000000000000000000000E /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7A0000000000000000000001,
-				7A0000000000000000000002,
+				7A0000000000000000000001 /* Tuna.app */,
+				7A0000000000000000000002 /* TunaTests.xctest */,
+				7A0000000000000000000101 /* Tuna.app */,
+				7A0000000000000000000102 /* TunaIOSTests.xctest */,
+				7A0000000000000000000103 /* TunaIOSUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		7A0000000000000000000014 = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7A0000000000000000000015 = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7A0000000000000000000016 = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7A0000000000000000000017 = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Contents/Library/LaunchAgents;
-			dstSubfolderSpec = 1;
-			name = "Copy the login agent";
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7A0000000000000000000018 = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7A0000000000000000000019 = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
 		7A000000000000000000001E /* Tuna */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A0000000000000000000029;
+			buildConfigurationList = 7A0000000000000000000029 /* Build configuration list for PBXNativeTarget "Tuna" */;
 			buildPhases = (
-				7A0000000000000000000014,
-				7A0000000000000000000015,
-				7A0000000000000000000016,
-				7A0000000000000000000017,
+				7A0000000000000000000014 /* Sources */,
+				7A0000000000000000000015 /* Frameworks */,
+				7A0000000000000000000016 /* Resources */,
+				7A0000000000000000000017 /* Copy the login agent */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				7A000000000000000000000A,
-				7A000000000000000000000B,
+				7A000000000000000000000A /* Shared */,
+				7A000000000000000000000B /* macOS */,
 			);
 			name = Tuna;
 			productName = Tuna;
-			productReference = 7A0000000000000000000001;
+			productReference = 7A0000000000000000000001 /* Tuna.app */;
 			productType = "com.apple.product-type.application";
 		};
 		7A000000000000000000001F /* TunaTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A000000000000000000002A;
+			buildConfigurationList = 7A000000000000000000002A /* Build configuration list for PBXNativeTarget "TunaTests" */;
 			buildPhases = (
-				7A0000000000000000000018,
-				7A0000000000000000000019,
+				7A0000000000000000000018 /* Sources */,
+				7A0000000000000000000019 /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				7A000000000000000000000A,
-				7A000000000000000000000B,
-				7A000000000000000000000C,
+				7A000000000000000000000A /* Shared */,
+				7A000000000000000000000B /* macOS */,
+				7A000000000000000000000C /* Tests */,
 			);
 			name = TunaTests;
 			productName = TunaTests;
-			productReference = 7A0000000000000000000002;
+			productReference = 7A0000000000000000000002 /* TunaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		7A0000000000000000000130 /* Tuna iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A0000000000000000000140 /* Build configuration list for PBXNativeTarget "Tuna iOS" */;
+			buildPhases = (
+				7A0000000000000000000120 /* Look for the engine */,
+				7A0000000000000000000121 /* Sources */,
+				7A0000000000000000000122 /* Frameworks */,
+				7A0000000000000000000123 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7A000000000000000000000A /* Shared */,
+				7A0000000000000000000110 /* iOS */,
+			);
+			name = "Tuna iOS";
+			productName = Tuna;
+			productReference = 7A0000000000000000000101 /* Tuna.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7A0000000000000000000131 /* TunaIOSTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A0000000000000000000141 /* Build configuration list for PBXNativeTarget "TunaIOSTests" */;
+			buildPhases = (
+				7A0000000000000000000124 /* Sources */,
+				7A0000000000000000000125 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A0000000000000000000134 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7A000000000000000000000A /* Shared */,
+				7A0000000000000000000110 /* iOS */,
+				7A0000000000000000000111 /* iOSTests */,
+			);
+			name = TunaIOSTests;
+			productName = TunaIOSTests;
+			productReference = 7A0000000000000000000102 /* TunaIOSTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7A0000000000000000000132 /* TunaIOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A0000000000000000000142 /* Build configuration list for PBXNativeTarget "TunaIOSUITests" */;
+			buildPhases = (
+				7A0000000000000000000126 /* Sources */,
+				7A0000000000000000000127 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A0000000000000000000136 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7A0000000000000000000112 /* iOSUITests */,
+			);
+			name = TunaIOSUITests;
+			productName = TunaIOSUITests;
+			productReference = 7A0000000000000000000103 /* TunaIOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
 		7A0000000000000000000032 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 2730;
 			};
-			buildConfigurationList = 7A0000000000000000000028;
+			buildConfigurationList = 7A0000000000000000000028 /* Build configuration list for PBXProject "Tuna" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -178,14 +337,108 @@
 			mainGroup = 7A000000000000000000000D;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 7A000000000000000000000E;
+			productRefGroup = 7A000000000000000000000E /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				7A000000000000000000001E,
-				7A000000000000000000001F,
+				7A000000000000000000001E /* Tuna */,
+				7A000000000000000000001F /* TunaTests */,
+				7A0000000000000000000130 /* Tuna iOS */,
+				7A0000000000000000000131 /* TunaIOSTests */,
+				7A0000000000000000000132 /* TunaIOSUITests */,
 			);
 		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7A0000000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000123 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A0000000000000000000108 /* engine in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		7A0000000000000000000120 /* Look for the engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/build/ios/exports",
+			);
+			name = "Look for the engine";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "[ -e \"$SRCROOT/build/ios/exports\" ] || { echo \"error: The engine is missing. Run make ios in $SRCROOT first.\"; exit 1; }\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7A0000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000018 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000121 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000124 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A0000000000000000000126 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A0000000000000000000134 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A0000000000000000000130 /* Tuna iOS */;
+			targetProxy = 7A0000000000000000000133 /* PBXContainerItemProxy */;
+		};
+		7A0000000000000000000136 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A0000000000000000000130 /* Tuna iOS */;
+			targetProxy = 7A0000000000000000000135 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
 		7A000000000000000000003C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -279,6 +532,127 @@
 			};
 			name = Release;
 		};
+		7A0000000000000000000143 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7A0000000000000000000110 /* iOS */;
+			baseConfigurationReferenceRelativePath = Tuna.xcconfig;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Tuna;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_DEBUG_DYLIB = NO;
+				EXPORTED_SYMBOLS_FILE = build/ios/exports;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = iOS/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "org.tungo.tuna-app";
+				PRODUCT_NAME = Tuna;
+				SDKROOT = iphoneos;
+				STRIP_STYLE = "non-global";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7A0000000000000000000144 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7A0000000000000000000110 /* iOS */;
+			baseConfigurationReferenceRelativePath = Tuna.xcconfig;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Tuna;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_DEBUG_DYLIB = NO;
+				EXPORTED_SYMBOLS_FILE = build/ios/exports;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = iOS/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "org.tungo.tuna-app";
+				PRODUCT_NAME = Tuna;
+				SDKROOT = iphoneos;
+				STRIP_STYLE = "non-global";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7A0000000000000000000145 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7A0000000000000000000110 /* iOS */;
+			baseConfigurationReferenceRelativePath = Tuna.xcconfig;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "org.tungo.tuna-app.ios-tests";
+				PRODUCT_NAME = TunaIOSTests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tuna.app/Tuna";
+			};
+			name = Debug;
+		};
+		7A0000000000000000000146 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7A0000000000000000000110 /* iOS */;
+			baseConfigurationReferenceRelativePath = Tuna.xcconfig;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "org.tungo.tuna-app.ios-tests";
+				PRODUCT_NAME = TunaIOSTests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tuna.app/Tuna";
+			};
+			name = Release;
+		};
+		7A0000000000000000000147 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7A0000000000000000000110 /* iOS */;
+			baseConfigurationReferenceRelativePath = Tuna.xcconfig;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "org.tungo.tuna-app.ios-ui-tests";
+				PRODUCT_NAME = TunaIOSUITests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = "Tuna iOS";
+			};
+			name = Debug;
+		};
+		7A0000000000000000000148 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7A0000000000000000000110 /* iOS */;
+			baseConfigurationReferenceRelativePath = Tuna.xcconfig;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "org.tungo.tuna-app.ios-ui-tests";
+				PRODUCT_NAME = TunaIOSUITests;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = "Tuna iOS";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
 		7A0000000000000000000028 /* Build configuration list for PBXProject "Tuna" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -306,6 +680,34 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7A0000000000000000000140 /* Build configuration list for PBXNativeTarget "Tuna iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A0000000000000000000143 /* Debug */,
+				7A0000000000000000000144 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A0000000000000000000141 /* Build configuration list for PBXNativeTarget "TunaIOSTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A0000000000000000000145 /* Debug */,
+				7A0000000000000000000146 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A0000000000000000000142 /* Build configuration list for PBXNativeTarget "TunaIOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A0000000000000000000147 /* Debug */,
+				7A0000000000000000000148 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
 	};
 	rootObject = 7A0000000000000000000032 /* Project object */;
 }

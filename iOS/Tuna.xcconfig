@@ -1,0 +1,2 @@
+// Who signs the app is each person's own: DEVELOPMENT_TEAM = ..., in Local.xcconfig, which git ignores.
+#include? "Local.xcconfig"

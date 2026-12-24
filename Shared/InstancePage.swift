@@ -10,12 +10,28 @@ final class InstancePage: NSObject {
     let view: WKWebView
     var allowsMicrophone: (WKSecurityOrigin) -> Bool = { _ in false }
     var onFailure: (URL, String) -> Void = { _, _ in }
+    /// Another document has taken the place of the one before.
+    var onNewDocument: () -> Void = {}
+    var onLoad: () -> Void = {}
+    var onHello: () -> Void = {}
     var onOpenOutside: (URL) -> Void = { _ in }
+    /// The page has given a key the modifiers the app holds, up to the press of this number.
+    var onModifiersUsed: (Int) -> Void = { _ in }
     var buttonSpace: () -> ButtonSpace? = { nil }
     var onDragWindow: () -> Void = {}
     var onTitleBarDoubleClick: () -> Void = {}
+    /// Whether no other site is shown in the view, and a link to one opens outside. Not for an instance on the web, whose
+    /// sign-in may be on another site.
+    var keepsToInstance = false
+    #if os(iOS)
+    /// Fetches what WebKit cannot download itself, as from an address of the app's own.
+    var download: ((URL, String?) async throws -> URL)?
+    var onDownloaded: (Result<URL, Error>) -> Void = { _ in }
+    private var downloading: [ObjectIdentifier: URL] = [:]
+    #endif
+    private var ends: [ContinuousClock.Instant] = []
     private var asked: URL?
-    private var saidHello = false
+    private(set) var saidHello = false
 
     init(view: WKWebView) {
         self.view = view
@@ -31,8 +47,10 @@ final class InstancePage: NSObject {
             """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
-    static func configuration() -> WKWebViewConfiguration {
+    /// With a handler, the page's address may be of the scheme it answers for.
+    static func configuration(_ handler: (any WKURLSchemeHandler)? = nil, for scheme: String = "") -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
+        if let handler { configuration.setURLSchemeHandler(handler, forURLScheme: scheme) }
         configuration.mediaTypesRequiringUserActionForPlayback = []
         return configuration
     }
@@ -48,20 +66,27 @@ final class InstancePage: NSObject {
 
     /// Tells a page that has said hello what this app is and does. To be called whenever any of it changes.
     func sendApp() {
-        guard saidHello else { return }
         #if os(macOS)
         let system = "macos"
         #else
         let system = "ios"
         #endif
         let buttons = buttonSpace().map { ["left": $0.left / view.pageZoom, "right": $0.right / view.pageZoom, "height": $0.height / view.pageZoom] }
-        let message: [String: Any] = ["type": "app", "system": system, "abilities": ["open-url"], "buttons": buttons ?? NSNull()]
-        guard let json = try? JSONSerialization.data(withJSONObject: message) else { return }
+        send(["type": "app", "system": system, "abilities": ["open-url"], "buttons": buttons ?? NSNull()])
+    }
+
+    /// Gives Tuna a message through its page, which must have said hello.
+    func send(_ message: [String: Any]) {
+        guard saidHello, let json = try? JSONSerialization.data(withJSONObject: message) else { return }
         view.callAsyncJavaScript("tunaApp.dispatchEvent(new MessageEvent('message', { data }))", arguments: ["data": String(decoding: json, as: UTF8.self)],
                                  in: nil, in: .page)
     }
 
     private func openOutside(_ url: URL) {
+        #if os(iOS)
+        // No other app can reach what the app's own Tuna serves.
+        if isInstance(url), download != nil { return startDownload(url) }
+        #endif
         if let scheme = url.scheme?.lowercased(), ["http", "https", "mailto"].contains(scheme) { onOpenOutside(url) }
     }
 
@@ -83,34 +108,72 @@ extension InstancePage: WKScriptMessageHandler {
         case "hello":
             saidHello = true
             sendApp()
+            onHello()
         case "open-url":
             if let url = (fields["url"] as? String).flatMap(URL.init(string:)) { openOutside(url) }
+        case "modifiers-used": if let press = fields["press"] as? Int { onModifiersUsed(press) }
         case "drag-window": onDragWindow()
         case "title-bar-double-click": onTitleBarDoubleClick()
         default: break
         }
     }
 
+    /// A page of another site inside a frame may not have Tuna's own addresses asked for.
+    private func mayAsk(_ action: WKNavigationAction) -> Bool {
+        !keepsToInstance || action.sourceFrame.isMainFrame || isInstance(action.sourceFrame.securityOrigin)
+    }
+
     private func isInstance(_ origin: WKSecurityOrigin) -> Bool {
+        // WebKit gives the usual port as 0, and a host in lower case.
+        isInstance(scheme: origin.protocol, host: origin.host, port: origin.port == 0 ? nil : origin.port)
+    }
+
+    private func isInstance(_ url: URL) -> Bool {
+        guard let address = URLComponents(url: url, resolvingAgainstBaseURL: true) else { return false }
+        return isInstance(scheme: address.scheme, host: address.encodedHost?.lowercased(), port: address.port)
+    }
+
+    private func isInstance(scheme: String?, host: String?, port: Int?) -> Bool {
         guard let asked, let address = URLComponents(url: asked, resolvingAgainstBaseURL: true) else { return false }
         let usual = address.scheme == "https" ? 443 : 80
-        // WebKit gives the usual port as 0, and a host in lower case.
-        return origin.protocol == address.scheme && origin.host == address.encodedHost?.lowercased()
-            && (origin.port == 0 ? usual : origin.port) == address.port ?? usual
+        return scheme == address.scheme && host == address.encodedHost?.lowercased() && port ?? usual == address.port ?? usual
     }
 }
 
 extension InstancePage: WKNavigationDelegate {
-    func webView(_ view: WKWebView, didCommit navigation: WKNavigation!) { saidHello = false }
+    func webView(_ view: WKWebView, didCommit navigation: WKNavigation!) {
+        saidHello = false
+        onNewDocument()
+    }
+
+    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) { onLoad() }
 
     func webView(_ view: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
-        response.canShowMIMEType ? .allow : .download
+        #if os(iOS)
+        if let url = response.response.url, download != nil, isInstance(url) {
+            let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")
+            if response.canShowMIMEType, disposition?.lowercased().hasPrefix("attachment") != true { return .allow }
+            startDownload(url)
+            return .cancel
+        }
+        #endif
+        return response.canShowMIMEType ? .allow : .download
     }
 
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = action.request.url else { return .allow }
+        #if os(iOS)
+        if action.shouldPerformDownload, download != nil, isInstance(url) {
+            startDownload(url)
+            return .cancel
+        }
+        #endif
         if action.shouldPerformDownload { return .download }
-        guard let url = action.request.url, action.targetFrame?.isMainFrame == true, url.scheme == "mailto" else { return .allow }
-        onOpenOutside(url)
+        if isInstance(url), !mayAsk(action) { return .cancel }
+        // WebKit does not say which frame an image or a script is for, so no request of another site's frame could be refused.
+        if keepsToInstance, action.targetFrame?.isMainFrame == false, !isInstance(url), !["about", "blob", "data"].contains(url.scheme) { return .cancel }
+        guard action.targetFrame?.isMainFrame == true, url.scheme == "mailto" || keepsToInstance && !isInstance(url) else { return .allow }
+        openOutside(url)
         return .cancel
     }
 
@@ -118,7 +181,12 @@ extension InstancePage: WKNavigationDelegate {
 
     func webView(_ view: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
 
-    func webViewWebContentProcessDidTerminate(_ view: WKWebView) { reload() }
+    // As WebKit's own rule, which a delegate that answers this takes over.
+    func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
+        let now = ContinuousClock.now
+        ends = ends.filter { now - $0 < .seconds(30) } + [now]
+        if ends.count > 1, let asked { onFailure(asked, "Its page ended twice within half a minute.") } else { reload() }
+    }
 
     func webView(_ view: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
 
@@ -128,7 +196,7 @@ extension InstancePage: WKNavigationDelegate {
 extension InstancePage: WKUIDelegate {
     func webView(_ view: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url { openOutside(url) }
+        if let url = action.request.url, mayAsk(action) { openOutside(url) }
         return nil
     }
 
@@ -158,7 +226,29 @@ extension InstancePage: WKDownloadDelegate {
         try? FileManager.default.removeItem(at: url)
         return url
         #else
-        return nil
+        let folder = FileManager.default.temporaryDirectory.appending(path: "downloads/\(UUID().uuidString)")
+        do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) } catch { return nil }
+        let url = folder.appending(path: name)
+        downloading[ObjectIdentifier(download)] = url
+        return url
         #endif
     }
+
+    #if os(iOS)
+    func downloadDidFinish(_ download: WKDownload) {
+        if let url = downloading.removeValue(forKey: ObjectIdentifier(download)) { onDownloaded(.success(url)) }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        downloading[ObjectIdentifier(download)] = nil
+        onDownloaded(.failure(error))
+    }
+
+    private func startDownload(_ url: URL, name: String? = nil) {
+        guard let download else { return }
+        Task {
+            do { onDownloaded(.success(try await download(url, name))) } catch { onDownloaded(.failure(error)) }
+        }
+    }
+    #endif
 }

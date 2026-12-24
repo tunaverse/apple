@@ -1,0 +1,51 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+# A newer run on a ref makes the older one's result moot.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app
+
+jobs:
+  macos:
+    name: Mac app
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: xcodebuild -project Tuna.xcodeproj -scheme Tuna -destination 'platform=macOS,arch=arm64' test
+
+  ios:
+    name: iOS app
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      # The build compares what each of its steps was made from, so an older engine is a good start for a newer one.
+      - uses: actions/cache/restore@v5
+        id: engine
+        with:
+          path: build/ios
+          key: engine-${{ hashFiles('engine/**', 'iOS/init.ss') }}
+          restore-keys: engine-
+      - run: make ios TARGETS=iphonesimulator
+      # At once, since a job whose tests fail would keep nothing.
+      - uses: actions/cache/save@v5
+        if: steps.engine.outputs.cache-hit != 'true'
+        with:
+          path: build/ios
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+      - run: tools/test-ios.sh
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: test-results
+          path: build/test-results
