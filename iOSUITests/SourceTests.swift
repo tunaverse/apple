@@ -46,11 +46,11 @@ final class SourceTests: TunaUITestCase {
     func testASourceInTheInitFileRunsTheAppsOwnCodeAndInstallsTheRest() throws {
         let commit = try XCTUnwrap(ProcessInfo.processInfo.environment["PLUGINS_COMMIT"])
         let source = "(source plugins (git \"https://github.com/tunaverse/plugins\") (commit \"\(commit)\"))"
-        let fetched = try store.appending(path: "repositories/github.com/lucide-icons/lucide.git/shallow")
 
         start()
         end()
         try forgetFiles()
+        let fetched = try store.appending(path: "repositories/github.com/lucide-icons/lucide.git/shallow")
         try write(initFileWith: [source])
         timedStart("the first start")
         XCTAssertEqual(try compiled().keys.sorted(), [], "compiled by the first start")
