@@ -49,6 +49,8 @@ final class SourceTests: TunaUITestCase {
 
         // What a start of the app's own init.ss reports, which iOS may cause, as one that cannot start programs.
         start()
+        end()
+        timedStart("a start of the app's own init.ss")
         sleep(2)
         let usual = try reports
         print("USUAL REPORTS \(usual)")
@@ -65,19 +67,21 @@ final class SourceTests: TunaUITestCase {
         timedStart("the second start")
         end()
 
-        try write(initFileWith: [source, "(use-plugin comment)", "(use-plugin lucide)"])
+        try write(initFileWith: [source, "(use-plugin dired)", "(use-plugin lucide)"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: fetched.path(percentEncoded: false)))
-        timedStart("the start that installs comment and lucide")
+        try write("", to: "seen-by-dired")
+        timedStart("the start that installs dired and lucide")
         let made = try compiled()
         print("COMPILED \(made.count): \(made.keys.map { $0.split(separator: "/").suffix(2).joined(separator: "/") }.sorted())")
         XCTAssert(FileManager.default.fileExists(atPath: fetched.path(percentEncoded: false)), "lucide's icons fetched, without their history")
         XCTAssertEqual(try reports, usual)
-        open("commented.ss")
-        type("(define x 1)")
+        page.tap()
         press("x", .option)
         XCTAssert(shows("M-x"))
-        type("comment:line\n")
-        XCTAssert(shows(";; (define x 1)"))
+        type("dired:open\n")
+        XCTAssert(shows("Folder:"))
+        type("Documents\n")
+        XCTAssert(shows("seen-by-dired", within: 30))
         end()
 
         timedStart("the restart")
