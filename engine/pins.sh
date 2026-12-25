@@ -3,7 +3,7 @@ CHEZ_URL=https://github.com/cisco/ChezScheme/releases/download/v10.4.1/csv10.4.1
 CHEZ_SHA256=2e74952db7bc177f0c3602e2217a341ba677d733eec4cd7726418c3a4e1ef308
 
 KERNEL_URL=https://github.com/tunaverse/kernel.git
-KERNEL_COMMIT=3c9a4d29a97daeece3828c61c7082784b07a2254
+KERNEL_COMMIT=0a9f720e1534c9120e4ce8b159dc148dfb843b27
 
 PLUGINS_URL=https://github.com/tunaverse/plugins.git
 PLUGINS_COMMIT=8fa0da250aecae2a8ed91dd22b0709d304084a07
