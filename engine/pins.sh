@@ -3,10 +3,10 @@ CHEZ_URL=https://github.com/cisco/ChezScheme/releases/download/v10.4.1/csv10.4.1
 CHEZ_SHA256=2e74952db7bc177f0c3602e2217a341ba677d733eec4cd7726418c3a4e1ef308
 
 KERNEL_URL=https://github.com/tunaverse/kernel.git
-KERNEL_COMMIT=3b530dff4083464f2b9ab79963198ae6ac1f881b
+KERNEL_COMMIT=3c9a4d29a97daeece3828c61c7082784b07a2254
 
 PLUGINS_URL=https://github.com/tunaverse/plugins.git
-PLUGINS_COMMIT=de6f0d1a7abb243002f3629ee489e55173b07c89
+PLUGINS_COMMIT=90407daae04f4ddb9ef3a3efddb6bef854570f64
 
 LIBFFI_URL=https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz
 LIBFFI_SHA256=f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc
