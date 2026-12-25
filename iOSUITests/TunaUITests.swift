@@ -28,7 +28,7 @@ final class TunaUITests: TunaUITestCase {
         let good = try String(contentsOf: initFile, encoding: .utf8)
         try "(broken".write(to: initFile, atomically: true, encoding: .utf8)
         app.launch()
-        XCTAssert(app.staticTexts["Tuna has started without its page."].waitForExistence(timeout: 60))
+        XCTAssert(app.staticTexts["reports"].waitForExistence(timeout: 60))
         XCTAssert(app.staticTexts["reports"].label.contains("unexpected end-of-file"))
         app.buttons["Edit init.ss"].tap()
         XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 10))

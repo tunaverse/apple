@@ -31,19 +31,15 @@ final class SourceTests: TunaUITestCase {
         try all.joined(separator: "\n").write(to: initFile, atomically: true, encoding: .utf8)
     }
 
-    /// Starts the app and waits for the page, asking for it again where the app has given up on a Tuna still installing.
+    /// Starts the app and waits for the page, however long Tuna installs.
     private func timedStart(_ what: String) {
         let began = Date.now
         app.launch()
-        var gaveUp: Double?
         while !app.webViews.textViews.firstMatch.waitForExistence(timeout: 1) {
             XCTAssertLessThan(-began.timeIntervalSinceNow, 600, "\(what): no page")
-            if app.buttons["Try Again"].exists {
-                gaveUp = gaveUp ?? -began.timeIntervalSinceNow
-                app.buttons["Try Again"].tap()
-            }
+            XCTAssertFalse(app.buttons["Try Again"].exists, "\(what): the app gave up")
         }
-        print("TIMING \(what): the page after \(-began.timeIntervalSinceNow) s" + (gaveUp.map { ", the app having given up after \($0) s" } ?? ""))
+        print("TIMING \(what): the page after \(-began.timeIntervalSinceNow) s")
     }
 
     func testASourceInTheInitFileRunsTheAppsOwnCodeAndInstallsTheRest() throws {

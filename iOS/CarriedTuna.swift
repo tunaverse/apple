@@ -25,8 +25,10 @@ final class CarriedTuna {
 
     /// Set once Tuna has ended, which nothing in the app can undo: it starts once in a process.
     private(set) var ended = false
+    private var started = Date.now
 
     func start() throws {
+        started = .now
         try prepare()
         FileManager.default.changeCurrentDirectoryPath(folders.documents)
         for (name, value) in ["HOME": folders.home, "XDG_CONFIG_HOME": folders.documents, "XDG_DATA_HOME": folders.data, "XDG_CACHE_HOME": folders.cache,
@@ -73,10 +75,18 @@ final class CarriedTuna {
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
-    /// The seconds since Tuna last printed anything.
-    var quietTime: TimeInterval {
-        let written = (try? FileManager.default.attributesOfItem(atPath: folders.log))?[.modificationDate] as? Date
-        return written.map { -$0.timeIntervalSinceNow } ?? 0
+    /// How many files Tuna has compiled in this run.
+    func compiledFiles() async -> Int {
+        let folder = folders.cache + "/tuna", started = started
+        return await Task.detached {
+            let files = FileManager.default.enumerator(at: URL(filePath: folder), includingPropertiesForKeys: [.contentModificationDateKey])
+            var count = 0
+            while let file = files?.nextObject() as? URL {
+                guard file.pathExtension == "so", let date = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { continue }
+                if date >= started { count += 1 }
+            }
+            return count
+        }.value
     }
 }
 

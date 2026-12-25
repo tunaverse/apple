@@ -52,7 +52,10 @@ final class TunaViewController: UIViewController {
         page.onDownloaded = { [weak self] in self?.downloaded($0) }
         page.onNewDocument = { [scheme] in scheme.sayGoodbye() }
         page.onLoad = { [weak self] in self?.pageIsLoaded() }
-        page.onFailure = { [weak self] _, reason in self?.showTrouble(reason) }
+        page.onFailure = { [weak self] _, reason in
+            guard let self else { return }
+            if isLoaded || tuna.ended { showTrouble(reason) } else { page.load(TunaScheme.address) }
+        }
         observers = [web.observe(\.underPageBackgroundColor) { [weak self] web, _ in
             MainActor.assumeIsolated { self?.pageColorChanged(web.underPageBackgroundColor) }
         }]
@@ -64,17 +67,16 @@ final class TunaViewController: UIViewController {
 
     // MARK: Starting
 
-    /// Tuna's page may never come, as when init.ss has an error before the line that loads web.
+    /// The page comes once init.ss has loaded web, which at a first start waits for what is fetched and compiled, and never
+    /// when an error in init.ss stands before it. Nothing tells the two apart from here, so it is asked for until Tuna ends.
     private func watchStart() {
         withObservationTracking { _ = tuna.ended } onChange: { [weak self] in
             Task { @MainActor in self?.showTrouble("Tuna has ended.") }
         }
         Task { [weak self] in
-            for second in 1... {
-                try? await Task.sleep(for: .seconds(1))
-                guard let self, !isLoaded else { return }
-                if tuna.reports != nil && tuna.quietTime > 6 || second >= 30 { return showTrouble("Tuna has started without its page.") }
-            }
+            try? await Task.sleep(for: .seconds(3))
+            guard let self, !isLoaded, trouble == nil else { return }
+            show(StartingView(initFile: tuna.folders.initFile) { [tuna] in (await tuna.compiledFiles(), tuna.reports) })
         }
     }
 
@@ -92,10 +94,13 @@ final class TunaViewController: UIViewController {
     private func showTrouble(_ reason: String) {
         hideTrouble()
         view.endEditing(true)
-        let view = TroubleView(reason: reason, reports: tuna.reports, initFile: tuna.folders.initFile, reload: tuna.ended ? nil : { [weak self] in
+        show(TroubleView(reason: reason, reports: tuna.reports, initFile: tuna.folders.initFile, reload: tuna.ended ? nil : { [weak self] in
             self?.hideTrouble()
             self?.page.load(TunaScheme.address)
-        })
+        }))
+    }
+
+    private func show(_ view: some View) {
         let trouble = UIHostingController(rootView: view)
         addChild(trouble)
         trouble.view.frame = self.view.bounds

@@ -104,8 +104,7 @@ import XCTest
 
     /// Visits a file of the folder that the Files app shows, from the scratch buffer, whose folder is the home folder.
     func open(_ file: String) {
-        press("x", .control)
-        press("f", .control)
+        if app.keyboards.firstMatch.exists { holdingControl("x", "f") } else { press("x", .control); press("f", .control) }
         XCTAssert(shows("Find file:"))
         type("Documents/\(file)\n")
         XCTAssert(shows(file))

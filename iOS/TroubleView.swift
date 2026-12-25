@@ -1,5 +1,43 @@
 import SwiftUI
 
+/// Shown while Tuna's page has not come.
+struct StartingView: View {
+    let initFile: String
+    /// How many files Tuna has compiled so far, and what it has reported.
+    let progress: () async -> (compiled: Int, reports: String?)
+    @State private var compiled = 0
+    @State private var reports: String?
+    @State private var isEditing = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text(compiled > 0 ? "Installing your plugins…" : "Starting Tuna…").font(.title2.bold())
+                }
+                Text("The first start downloads and compiles your plugins, which can take a few minutes. Keep Tuna open.")
+                if compiled > 0 { Text("^[\(compiled) file](inflect: true) compiled").foregroundStyle(.secondary).monospacedDigit() }
+                if let reports {
+                    Text(reports).font(.footnote.monospaced()).textSelection(.enabled).accessibilityIdentifier("reports")
+                    Button("Edit init.ss") { isEditing = true }
+                    Text("A change to init.ss counts from the next start: close Tuna in the app switcher and open it again.").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .background(Color(uiColor: .systemBackground))
+        .sheet(isPresented: $isEditing) { InitFileEditor(file: initFile) }
+        .task {
+            while !Task.isCancelled {
+                (compiled, reports) = await progress()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+}
+
 /// Why Tuna's page is not there, and the means to mend it: init.ss is the one file that can stop it.
 struct TroubleView: View {
     let reason: String
