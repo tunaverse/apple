@@ -29,6 +29,10 @@
 (use-plugin echo-area)
 (use-plugin mode-icons)
 (use-plugin status-line)
+(use-plugin status-bar)
+(use-plugin key-bar
+  (config
+    (tables:set! status-bar:segments key-bar:toggle (status-bar:right 40))))
 (use-plugin repeat)
 (use-plugin transient)
 (use-plugin browse-url)
