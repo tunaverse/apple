@@ -14,7 +14,7 @@ export GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
 # What the user's shell sets for his own Tuna and his own builds is not for this one.
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME TUNA_STORE TUNA_COMPILED CC CFLAGS CPPFLAGS LDFLAGS LIBS MAKEFLAGS MFLAGS MAKELEVEL
 [ "$(uname -s) $(uname -m)" = "Darwin arm64" ] || { echo "the engine is built on a Mac with Apple silicon" >&2; exit 1; }
-for tool in cmake python3; do command -v $tool > /dev/null || { echo "the engine's build needs $tool" >&2; exit 1; }; done
+for tool in cmake python3 zig; do command -v $tool > /dev/null || { echo "the engine's build needs $tool" >&2; exit 1; }; done
 [ -d "$(brew --prefix openssl@3 2> /dev/null)" ] || pkg-config --exists openssl || { echo "the engine's build needs OpenSSL, as brew install openssl@3 gives it" >&2; exit 1; }
 mkdir -p "$out"/{done,logs,downloads}
 cd "$out"
@@ -116,10 +116,12 @@ plugins() {
 
 install() { (cd "$home" && HOME=$home nice -n 19 "$1" --install < /dev/null) 2>&1 | tee install.log; ! grep '^! ' install.log; }
 
-# Which plugins the first init.ss reaches, one a line.
+# Which plugins the first init.ss reaches, one a line. ansi-colors and file-watch are carried besides: their libraries'
+# C is in the app, and no user's init.ss can have it built on a phone.
 reached() {
   rm -rf "$home/.config" "$home/.cache"; mkdir -p "$home/.config/tuna"
-  { echo "(source plugins (local \"$out/plugins\"))"; cat "$root/iOS/init.ss"; } > "$home/.config/tuna/init.ss"
+  { echo "(source plugins (local \"$out/plugins\"))"; cat "$root/iOS/init.ss"; printf '(use-plugin %s)\n' ansi-colors file-watch; } \
+    > "$home/.config/tuna/init.ss"
   install "$out/kernel/build/bin/tuna"
   ls -d "$home"/.cache/tuna/compiled/*/*/local/*/ | sed -E 's|.*/local/(.*)/$|\1|; s|-[0-9a-f]{16}$||' | sort -u > reached.new
   mv reached.new reached.txt; cat reached.txt
@@ -150,7 +152,7 @@ carried() {
   for l in $(cd carried/libraries-cache && ls -d */*); do
     mkdir -p "carried/libraries/$l"
     rsync -am --exclude .git --exclude .github --exclude vendor --exclude tests --exclude bench --exclude deps --exclude cmake \
-      --exclude '*.[cho]' --exclude '*.so' --exclude '*.dylib' --exclude layout "$store/libraries/$l/" "carried/libraries/$l/"
+      --exclude '*.[cho]' --exclude '*.so' --exclude '*.dylib' --exclude layout --exclude 'zig-*' --exclude /build/ghostty "$store/libraries/$l/" "carried/libraries/$l/"
   done
   starts_compiling_nothing
   du -sh carried/*
@@ -247,13 +249,26 @@ md4c() {
   cp "$1/md4c/libchez-md4c.a" "$1/"
 }
 
+ghostty() {
+  target "$1"
+  nice -n 19 make -C "$(library chez-libghostty)" static STATIC="$out/$1/ghostty" \
+    STATIC_ZIG_OPTIONS="-Dtarget=aarch64-ios.${triple#arm64-apple-ios} -j$jobs"
+  cp "$1/ghostty/libghostty-vt.a" "$1/"
+}
+
+file_notify() {
+  target "$1"; rm -rf "$1/file-notify"
+  make -C "$(library chez-file-notify)" static SYSTEM=ios STATIC="$out/$1/file-notify" CC="$cc" CFLAGS=-O2
+  cp "$1/file-notify/libchez-file-notify.a" "$1/"
+}
+
 converted_c() { target "$1"; compile "$1/converted" "-w -DPORTABLE_BYTECODE -I$1/include -I$boot -I$chez/c -I$out/chez/c" converted/*.c; }
 
 archives() {
   target "$1"
   (cd boot && $cc -c -I. ../kernel/boot/embed.S -o "$out/$1/boot.o")
   compile "$1/tuna" "-Wall -I$1/include -I$boot" kernel/boot/tuna.c
-  archive "$1/libEngine.a" "$1"/{boot.o,tuna/tuna.o} "$1"/converted/*.o "$1"/lib{chez,ffi,h2o,pcre2,chez-process,chez-md4c}.a "$1"/prefix/lib/*.a
+  archive "$1/libEngine.a" "$1"/{boot.o,tuna/tuna.o} "$1"/converted/*.o "$1"/lib{chez,ffi,h2o,pcre2,chez-process,chez-md4c,ghostty-vt,chez-file-notify}.a "$1"/prefix/lib/*.a
   # Some of it names debug information that is not there, of which dsymutil warns.
   xcrun strip -S "$1/libEngine.a"
 }
@@ -285,8 +300,10 @@ for t in $targets; do
   step h2o@$t "$(library chez-h2o)" "$(of openssl@$t)"
   step process@$t "$(library chez-process)" "$xcode" "$sdk"
   step md4c@$t "$(library chez-md4c)" "$xcode" "$sdk"
+  step ghostty@$t "$(library chez-libghostty)" "$(zig version)" "$xcode" "$sdk"
+  step file_notify@$t "$(library chez-file-notify)" "$xcode" "$sdk"
   step converted_c@$t "$(of converted chez_c@$t)"
-  step archives@$t "$(of converted_c@$t h2o@$t pcre2@$t process@$t md4c@$t)"
+  step archives@$t "$(of converted_c@$t h2o@$t pcre2@$t process@$t md4c@$t ghostty@$t file_notify@$t)"
   step names@$t "$(of archives@$t)" "$(sum "$here/names.py")"
 done
 step framework "$(for t in $targets; do of names@$t; done)" "$(sum "$here/converted.h" "$here/module.modulemap")"

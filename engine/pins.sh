@@ -6,7 +6,7 @@ KERNEL_URL=https://github.com/tunaverse/kernel.git
 KERNEL_COMMIT=97ef45dd65e47af06c01a750ed7dd05d56031a68
 
 PLUGINS_URL=https://github.com/tunaverse/plugins.git
-PLUGINS_COMMIT=f8b100336bbbaad1c467c89f7a68a8d4fe2d822f
+PLUGINS_COMMIT=cc9a7b4048eb571102595aee05f40c21fa18956b
 
 LIBFFI_URL=https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz
 LIBFFI_SHA256=f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc
