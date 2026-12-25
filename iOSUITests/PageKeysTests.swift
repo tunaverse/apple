@@ -13,19 +13,6 @@ final class PageKeysTests: TunaUITestCase {
 
     private var text: String { app.webViews.textViews.firstMatch.value as? String ?? "" }
 
-    /// A letter has the name of the capital while the keyboard shows capitals.
-    private func phoneKey(_ name: String) -> XCUIElement {
-        let keys = app.keyboards.descendants(matching: .any)
-        return keys[name].firstMatch.exists ? keys[name].firstMatch : keys[name.uppercased()].firstMatch
-    }
-
-    private func holdingControl(_ letters: String...) {
-        for letter in letters {
-            control.tap()
-            phoneKey(letter).tap()
-        }
-    }
-
     private func openKeyboard() {
         // Until the page is drawn the app's cover lies over it, and in a simulator just booted that takes a while.
         XCTAssert(page.wait(for: \.isHittable, toEqual: true, timeout: 30))

@@ -111,8 +111,20 @@ import XCTest
         XCTAssert(shows(file))
     }
 
-    func save() {
-        press("x", .control)
-        press("s", .control)
+    /// A letter has the name of the capital while the keyboard shows capitals.
+    func phoneKey(_ name: String) -> XCUIElement {
+        let keys = app.keyboards.descendants(matching: .any)
+        return keys[name].firstMatch.exists ? keys[name].firstMatch : keys[name.uppercased()].firstMatch
     }
+
+    /// Each letter with Control from the row that Tuna's page draws over the phone's keyboard, which must be open.
+    func holdingControl(_ letters: String...) {
+        for letter in letters {
+            app.webViews.descendants(matching: .any)["Control"].firstMatch.tap()
+            phoneKey(letter).tap()
+        }
+    }
+
+    /// Not by press: when a hardware key puts the phone's keyboard away, iOS now and then drops a letter of a chord.
+    func save() { holdingControl("x", "s") }
 }
