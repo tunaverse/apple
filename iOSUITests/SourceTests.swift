@@ -59,7 +59,7 @@ final class SourceTests: TunaUITestCase {
         print("USUAL REPORTS \(usual)")
         end()
         try forgetFiles()
-        let fetched = try store.appending(path: "repositories/github.com/lucide-icons/lucide.git/shallow")
+        let fetched = try store.appending(path: "repositories/.pins/github.com/lucide-icons/lucide.git/shallow")
         try write(initFileWith: [source])
         timedStart("the first start")
         XCTAssertEqual(try compiled().keys.sorted(), [], "compiled by the first start")

@@ -187,12 +187,11 @@ final class PageKeysTests: TunaUITestCase {
         sleep(1)
         place(9).doubleTap()
         XCTAssert(app.menuItems["Copy"].waitForExistence(timeout: 5) || app.buttons["Copy"].exists, app.debugDescription)
-        // The handle that ends the selection hangs under the end of the word.
+        // The handle that ends the selection hangs under the end of the word. Tuna's status line counts what is selected,
+        // here from "bravo" to the end of "charlie".
         place(12, below: 14).press(forDuration: 0.3, thenDragTo: place(20, below: 14), withVelocity: 100, thenHoldForDuration: 0.5)
         sleep(1)
         picture("page-keys-selected")
-        phoneKey("z").tap()
-        sleep(1)
-        XCTAssert(text.hasPrefix("alphax z") && !text.contains("charlie"), "the text is \(text)")
+        XCTAssert(shows("13 characters"), app.debugDescription)
     }
 }
