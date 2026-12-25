@@ -54,7 +54,11 @@ final class TunaViewController: UIViewController {
         page.onLoad = { [weak self] in self?.pageIsLoaded() }
         page.onFailure = { [weak self] _, reason in
             guard let self else { return }
-            if isLoaded || tuna.ended { showTrouble(reason) } else { page.load(TunaScheme.address) }
+            if isLoaded || tuna.ended { return showTrouble(reason) }
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                if !self.isLoaded, !self.tuna.ended { self.page.load(TunaScheme.address) }
+            }
         }
         observers = [web.observe(\.underPageBackgroundColor) { [weak self] web, _ in
             MainActor.assumeIsolated { self?.pageColorChanged(web.underPageBackgroundColor) }

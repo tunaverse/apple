@@ -20,9 +20,9 @@ struct StartingView: View {
                 if compiled > 0 { Text("^[\(compiled) file](inflect: true) compiled").foregroundStyle(.secondary).monospacedDigit() }
                 if let reports {
                     Text(reports).font(.footnote.monospaced()).textSelection(.enabled).accessibilityIdentifier("reports")
-                    Button("Edit init.ss") { isEditing = true }
-                    Text("A change to init.ss counts from the next start: close Tuna in the app switcher and open it again.").font(.footnote).foregroundStyle(.secondary)
                 }
+                Button("Edit init.ss") { isEditing = true }
+                Text("A change to init.ss counts from the next start: close Tuna in the app switcher and open it again.").font(.footnote).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()

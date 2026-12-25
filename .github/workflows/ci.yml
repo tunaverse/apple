@@ -36,6 +36,10 @@ jobs:
           path: build/ios
           key: engine-${{ hashFiles('engine/**', 'iOS/init.ss') }}
           restore-keys: engine-
+      # The version libghostty is built with.
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
       - run: make ios TARGETS=iphonesimulator
       # At once, since a job whose tests fail would keep nothing.
       - uses: actions/cache/save@v5
