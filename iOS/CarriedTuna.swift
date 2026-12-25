@@ -31,7 +31,7 @@ final class CarriedTuna {
         started = .now
         try prepare()
         FileManager.default.changeCurrentDirectoryPath(folders.documents)
-        for (name, value) in ["HOME": folders.home, "XDG_CONFIG_HOME": folders.documents, "XDG_DATA_HOME": folders.data, "XDG_CACHE_HOME": folders.cache,
+        for (name, value) in ["HOME": folders.home, "XDG_CONFIG_HOME": folders.documents, "XDG_DATA_HOME": folders.data, "XDG_CACHE_HOME": folders.cache, "XDG_STATE_HOME": folders.data + "/state",
                               "XDG_RUNTIME_DIR": folders.run, "TUNA_WEB_SOCKET": Self.socketFile] {
             setenv(name, value, 1)
         }
